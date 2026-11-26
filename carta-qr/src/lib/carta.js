@@ -8,7 +8,7 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const isDemo = !SUPABASE_URL || !SUPABASE_KEY;
 export const supabase = isDemo ? null : createClient(SUPABASE_URL, SUPABASE_KEY);
 
-export const DEMO_EMAIL = "demo@cartaqr.pe";
+export const DEMO_USER = "demo";
 export const DEMO_PASSWORD = "123456";
 const BUCKET = "cartas";
 
@@ -94,29 +94,27 @@ export async function getSession() {
   return data.session;
 }
 
-export async function signIn(email, password) {
+// Las cuentas son por nombre de usuario. Por dentro, "karina" es karina@cartaqr.local
+// (las crea el administrador con private.crear_usuario, ver database.sql).
+function usernameToEmail(username) {
+  const u = username.trim().toLowerCase();
+  return u.includes("@") ? u : `${u}@cartaqr.local`;
+}
+
+export async function signIn(username, password) {
   if (isDemo) {
-    if (email.trim().toLowerCase() !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
-      throw new Error("Credenciales incorrectas");
+    if (username.trim().toLowerCase() !== DEMO_USER || password !== DEMO_PASSWORD) {
+      throw new Error("Usuario o contraseña incorrectos");
     }
-    const session = { user: { id: "demo", email: DEMO_EMAIL } };
+    const session = { user: { id: "demo", email: DEMO_USER } };
     LS.set("cqr_session", session);
     return session;
   }
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(error.message);
-  return data.session;
-}
-
-export async function signUp(email, password) {
-  if (isDemo) throw new Error("En modo demo usa la cuenta de prueba.");
-  const { data, error } = await supabase.auth.signUp({
-    email,
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: usernameToEmail(username),
     password,
-    options: { emailRedirectTo: `${window.location.origin}/admin` },
   });
-  if (error) throw new Error(error.message);
-  if (!data.session) return null; // requiere confirmar email
+  if (error) throw new Error("Usuario o contraseña incorrectos");
   return data.session;
 }
 

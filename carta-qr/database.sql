@@ -78,3 +78,63 @@ create policy "cartas owner delete" on storage.objects for delete to authenticat
     and exists (select 1 from restaurants r
                 where r.id::text = (storage.foldername(name))[1] and r.owner_id = auth.uid())
   );
+
+-- ============================================================
+-- Cuentas por nombre de usuario (sin correo, sin registro público).
+-- Uso desde el SQL Editor:
+--   select private.crear_usuario('karina', '123456');
+--   select private.cambiar_clave('karina', 'nuevaClave');
+-- Internamente el usuario "karina" se guarda como karina@cartaqr.local.
+-- ============================================================
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create or replace function private.crear_usuario(p_usuario text, p_clave text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_id uuid := gen_random_uuid();
+  v_email text := lower(trim(p_usuario)) || '@cartaqr.local';
+begin
+  if lower(trim(p_usuario)) !~ '^[a-z0-9._-]{2,40}$' then
+    raise exception 'Usuario no válido: solo letras, números, punto, guion';
+  end if;
+  if exists (select 1 from auth.users where email = v_email) then
+    raise exception 'El usuario % ya existe', p_usuario;
+  end if;
+
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change
+  ) values (
+    '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated',
+    v_email, extensions.crypt(p_clave, extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}', jsonb_build_object('usuario', lower(trim(p_usuario))),
+    now(), now(), '', '', '', ''
+  );
+
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), v_id, v_id::text,
+          jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', true),
+          'email', now(), now(), now());
+
+  return v_id;
+end $$;
+
+create or replace function private.cambiar_clave(p_usuario text, p_clave text)
+returns void
+language sql
+security definer
+set search_path = public, extensions
+as $$
+  update auth.users
+     set encrypted_password = extensions.crypt(p_clave, extensions.gen_salt('bf')), updated_at = now()
+   where email = lower(trim(p_usuario)) || '@cartaqr.local';
+$$;
+
+revoke all on function private.crear_usuario(text, text) from public, anon, authenticated;
+revoke all on function private.cambiar_clave(text, text) from public, anon, authenticated;

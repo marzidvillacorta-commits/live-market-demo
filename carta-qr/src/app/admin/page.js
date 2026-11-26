@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import QRCode from "qrcode";
 import {
-  DEMO_EMAIL, DEMO_PASSWORD, isDemo,
+  DEMO_USER, DEMO_PASSWORD, isDemo,
   createRestaurant, deleteMenu, formatDate, getMyRestaurant, getSession,
-  listMenus, publishMenu, renameRestaurant, signIn, signOut, signUp, slugify, todayISO,
+  listMenus, publishMenu, renameRestaurant, signIn, signOut, slugify, todayISO,
 } from "@/lib/carta";
 
 export default function AdminPage() {
@@ -75,8 +75,7 @@ const input = "w-full rounded-xl border border-stone-300 bg-white px-4 py-3 outl
 const btn = "rounded-xl bg-stone-900 px-5 py-3 font-semibold text-white hover:bg-stone-700 disabled:opacity-50";
 
 function Login({ onSession }) {
-  const [mode, setMode] = useState("login");
-  const [email, setEmail] = useState(isDemo ? DEMO_EMAIL : "");
+  const [username, setUsername] = useState(isDemo ? DEMO_USER : "");
   const [password, setPassword] = useState(isDemo ? DEMO_PASSWORD : "");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -86,9 +85,7 @@ function Login({ onSession }) {
     setBusy(true);
     setMsg("");
     try {
-      const s = mode === "login" ? await signIn(email, password) : await signUp(email, password);
-      if (s) onSession(s);
-      else setMsg("Revisa tu correo para confirmar la cuenta y luego inicia sesión.");
+      onSession(await signIn(username, password));
     } catch (err) {
       setMsg(err.message);
     } finally {
@@ -98,17 +95,21 @@ function Login({ onSession }) {
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
-      <h2 className="text-xl font-bold">{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h2>
-      <input className={input} type="email" placeholder="Correo" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      <input className={input} type="password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+      <h2 className="text-xl font-bold">Iniciar sesión</h2>
+      <input
+        className={input}
+        placeholder="Usuario"
+        autoCapitalize="none"
+        autoCorrect="off"
+        autoComplete="username"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        required
+      />
+      <input className={input} type="password" placeholder="Contraseña" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       {msg && <p className="text-sm text-red-700">{msg}</p>}
-      <button className={`${btn} w-full`} disabled={busy}>{busy ? "…" : mode === "login" ? "Entrar" : "Crear cuenta"}</button>
-      {!isDemo && (
-        <button type="button" onClick={() => setMode(mode === "login" ? "signup" : "login")} className="w-full text-sm text-stone-600 underline">
-          {mode === "login" ? "¿No tienes cuenta? Regístrate" : "Ya tengo cuenta"}
-        </button>
-      )}
-      {isDemo && <p className="text-center text-xs text-stone-500">Demo: {DEMO_EMAIL} / {DEMO_PASSWORD}</p>}
+      <button className={`${btn} w-full`} disabled={busy}>{busy ? "…" : "Entrar"}</button>
+      {isDemo && <p className="text-center text-xs text-stone-500">Demo: {DEMO_USER} / {DEMO_PASSWORD}</p>}
     </form>
   );
 }

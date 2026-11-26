@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Entra a `http://localhost:3000/admin` con `demo@cartaqr.pe` / `123456`.
+Entra a `http://localhost:3000/admin` con usuario `demo` y contraseña `123456`.
 En modo demo todo se guarda en `localStorage` del navegador (solo sirve para probar en el mismo equipo).
 
 ## Producción (Supabase + Vercel)
@@ -37,7 +37,13 @@ En modo demo todo se guarda en `localStorage` del navegador (solo sirve para pro
    NEXT_PUBLIC_SUPABASE_ANON_KEY=TU_SUPABASE_ANON_KEY
    ```
 3. En Vercel importa el repo, pon **Root Directory = `carta-qr`** y agrega esas dos variables.
-4. Entra a `/admin`, crea tu cuenta, registra el restaurante y elige el enlace.
+4. Crea el usuario del restaurante en el SQL Editor (no hay registro público ni correos):
+   ```sql
+   select private.crear_usuario('karina', '123456');
+   -- cambiar contraseña:
+   select private.cambiar_clave('karina', 'otraClave');
+   ```
+   Luego esa persona entra a `/admin` con su usuario y contraseña, registra el restaurante y elige el enlace.
 5. Descarga o imprime el QR **una vez** y ponlo en las mesas.
 
 > Genera e imprime el QR desde el dominio definitivo (el de producción): el QR contiene la URL
