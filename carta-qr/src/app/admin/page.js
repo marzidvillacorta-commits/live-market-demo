@@ -49,13 +49,13 @@ function Shell({ children, onLogout, title = "Carta QR" }) {
   return (
     <div className="min-h-screen">
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-          <div>
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest text-orange-700">Panel</p>
-            <h1 className="text-lg font-bold">{title}</h1>
+            <h1 className="truncate text-lg font-bold">{title}</h1>
           </div>
           {onLogout && (
-            <button onClick={onLogout} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
+            <button onClick={onLogout} className="shrink-0 rounded-full border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-50">
               Salir
             </button>
           )}
@@ -66,7 +66,7 @@ function Shell({ children, onLogout, title = "Carta QR" }) {
           Modo demo: los datos se guardan solo en este navegador. Configura Supabase para usarlo en producción.
         </p>
       )}
-      <main className="mx-auto max-w-5xl px-5 py-8">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-5 sm:py-8">{children}</main>
     </div>
   );
 }
@@ -97,7 +97,7 @@ function Login({ onSession }) {
   };
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-6">
+    <form onSubmit={submit} className="mx-auto max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="text-xl font-bold">{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h2>
       <input className={input} type="email" placeholder="Correo" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <input className={input} type="password" placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
@@ -131,7 +131,7 @@ function CreateRestaurant({ userId, onCreated }) {
   };
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-2xl border border-stone-200 bg-white p-6">
+    <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="text-xl font-bold">Registra tu restaurante</h2>
       <input className={input} placeholder="Nombre del restaurante" value={name} onChange={(e) => setName(e.target.value)} required />
       <label className="block text-sm text-stone-600">
@@ -162,9 +162,11 @@ function Dashboard({ restaurant, onRename }) {
   const active = menus.find((m) => m.menu_date <= today);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-      <QrCard restaurant={restaurant} onRename={onRename} />
-      <div className="space-y-6">
+    <div className="grid gap-5 sm:gap-6 lg:grid-cols-[340px_1fr]">
+      <div className="order-2 lg:order-1">
+        <QrCard restaurant={restaurant} onRename={onRename} />
+      </div>
+      <div className="order-1 space-y-5 sm:space-y-6 lg:order-2">
         <UploadCard restaurantId={restaurant.id} onDone={refresh} menus={menus} />
         <History menus={menus} activeId={active?.id} today={today} onDelete={async (m) => {
           if (!confirm(`¿Eliminar la carta del ${formatDate(m.menu_date)}?`)) return;
@@ -205,7 +207,7 @@ function QrCard({ restaurant, onRename }) {
   };
 
   return (
-    <section className="h-fit rounded-2xl border border-stone-200 bg-white p-6 lg:sticky lg:top-6">
+    <section className="h-fit rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 lg:sticky lg:top-6">
       <h2 className="font-bold">Tu QR (único y permanente)</h2>
       <p className="mt-1 text-sm text-stone-600">Imprímelo una sola vez. Al subir una carta nueva, el mismo QR mostrará el contenido nuevo.</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -266,7 +268,7 @@ function UploadCard({ restaurantId, onDone, menus }) {
   };
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-stone-200 bg-white p-6">
+    <form onSubmit={submit} className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="font-bold">Subir carta</h2>
       <p className="mt-1 text-sm text-stone-600">Sube la foto de la carta. Puedes programar cartas para días futuros.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -294,14 +296,14 @@ function UploadCard({ restaurantId, onDone, menus }) {
         </div>
       )}
       {msg && <p className={`mt-3 text-sm ${msg.err ? "text-red-700" : "text-green-700"}`}>{msg.text}</p>}
-      <button className={`${btn} mt-4 w-full sm:w-auto`} disabled={busy}>{busy ? "Publicando…" : "Publicar carta"}</button>
+      <button className={`${btn} mt-4 w-full py-4 text-lg sm:w-auto sm:py-3 sm:text-base`} disabled={busy}>{busy ? "Publicando…" : "Publicar carta"}</button>
     </form>
   );
 }
 
 function History({ menus, activeId, today, onDelete }) {
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-6">
+    <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
       <h2 className="font-bold">Cartas publicadas</h2>
       {!menus.length && <p className="mt-2 text-sm text-stone-500">Aún no has subido ninguna carta.</p>}
       <ul className="mt-4 divide-y divide-stone-100">
@@ -312,10 +314,10 @@ function History({ menus, activeId, today, onDelete }) {
             <div className="min-w-0 flex-1">
               <p className="font-medium first-letter:uppercase">{formatDate(m.menu_date)}</p>
               <p className="truncate text-sm text-stone-500">{m.images.length} imagen(es){m.note ? ` · ${m.note}` : ""}</p>
+              {m.id === activeId && <Badge className="mt-1 bg-green-100 text-green-800">En el QR ahora</Badge>}
+              {m.menu_date > today && <Badge className="mt-1 bg-blue-100 text-blue-800">Programada</Badge>}
             </div>
-            {m.id === activeId && <Badge className="bg-green-100 text-green-800">En el QR ahora</Badge>}
-            {m.menu_date > today && <Badge className="bg-blue-100 text-blue-800">Programada</Badge>}
-            <button onClick={() => onDelete(m)} className="text-sm text-red-700 hover:underline">Eliminar</button>
+            <button onClick={() => onDelete(m)} className="shrink-0 px-2 py-2 text-sm text-red-700 hover:underline">Eliminar</button>
           </li>
         ))}
       </ul>
@@ -324,7 +326,7 @@ function History({ menus, activeId, today, onDelete }) {
 }
 
 function Badge({ children, className }) {
-  return <span className={`hidden rounded-full px-3 py-1 text-xs font-semibold sm:inline ${className}`}>{children}</span>;
+  return <span className={`inline-block w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${className}`}>{children}</span>;
 }
 
 function escapeHtml(s) {
