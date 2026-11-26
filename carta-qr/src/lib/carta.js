@@ -110,7 +110,11 @@ export async function signIn(email, password) {
 
 export async function signUp(email, password) {
   if (isDemo) throw new Error("En modo demo usa la cuenta de prueba.");
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${window.location.origin}/admin` },
+  });
   if (error) throw new Error(error.message);
   if (!data.session) return null; // requiere confirmar email
   return data.session;
